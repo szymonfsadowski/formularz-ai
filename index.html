@@ -2,9 +2,9 @@
 <html lang="pl"><head><meta charset="utf-8">
 <title>Pomysły na AI w pracy</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Krótki formularz o Twojej pracy i pomysłach na AI. Około 5 minut, możesz mówić zamiast pisać.">
+<meta name="description" content="Krótki formularz o Twojej pracy i pomysłach na AI. Kilka minut, możesz mówić zamiast pisać.">
 <meta property="og:title" content="Pomysły na AI w pracy">
-<meta property="og:description" content="Krótki formularz, około 5 minut. Możesz mówić zamiast pisać.">
+<meta property="og:description" content="Krótki formularz na kilka minut. Możesz mówić zamiast pisać.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
 <style>
@@ -53,6 +53,8 @@ fieldset{border:0;margin:0;padding:0}legend,.lab{display:block;font-weight:700;p
 .hint{color:var(--soft);font-size:15px;margin:-6px 0 10px}
 input[type=text],textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;display:block}
 textarea{min-height:104px;resize:vertical}
+.pv{margin:12px 0 18px;padding-left:20px;display:grid;gap:6px;max-width:60ch}
+@media(max-width:820px){.idea .opts{gap:6px;flex-wrap:wrap}.idea .o span{padding-inline:11px;font-size:15px}}
 .grow[rows="3"]{min-height:104px}.grow[rows="1"]{min-height:52px}
 .grow{field-sizing:content;resize:none;overflow:hidden;overflow-wrap:anywhere}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -71,8 +73,8 @@ textarea{min-height:104px;resize:vertical}
 @media(max-width:820px){section{grid-template-columns:minmax(0,1fr)}.idea{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="tip band"><div class="in">
-<div class="talk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></i><p><strong>Nie musisz pisać, możesz mówić</strong>Stuknij niebieski przycisk przy pytaniu i opowiedz własnymi słowami. <span id="vt"></span> Całość zajmie około 5 minut, a każde pytanie możesz pominąć.</p></div>
-<p><strong>Odpowiedzi wysyłasz przyciskiem na dole.</strong> Trafią tylko do osoby, od której masz ten link. <span id="priv"></span> <span id="vp"></span></p>
+<div class="talk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></i><p><strong>Nie musisz pisać, możesz mówić</strong>Stuknij niebieski przycisk przy pytaniu i opowiedz własnymi słowami. <span id="vt"></span> Całość zajmie kilka minut, a każde pytanie możesz pominąć.</p></div>
+<p><strong>Odpowiedzi wysyłasz przyciskiem na dole.</strong> Zobaczy je osoba, od której masz ten link. <span id="priv"></span> <span id="vp"></span></p>
 </div></div>
 <main class="band" style="padding-top:0"><form class="in" id="form" autocomplete="off"></form></main>
 
@@ -88,7 +90,7 @@ textarea{min-height:104px;resize:vertical}
 @media(max-width:820px){.end .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="end band"><div class="in">
-<div><h2>Wyślij odpowiedzi</h2><p>Zapiszą się w prywatnym Arkuszu Google osoby, od której masz link, i posłużą do rozmowy o Twoich pomysłach. Możesz ją poprosić o ich usunięcie.</p>
+<div><h2>Wyślij odpowiedzi</h2><ul class="pv"><li><strong>Kto je zobaczy:</strong> osoba, od której masz link.</li><li><strong>Gdzie trafią:</strong> do jej prywatnego Arkusza Google i na jej skrzynkę Gmail.</li><li><strong>Jak je usunąć:</strong> napisz do niej i podaj dzień wysłania albo imię z formularza.</li></ul>
 <button class="go" id="send" type="button">Wyślij</button>
 <p id="msg" role="status"></p>
 <button class="clr" id="copy" type="button">Kopiuj podsumowanie</button>
@@ -99,16 +101,16 @@ textarea{min-height:104px;resize:vertical}
 <script>
 {
 // Scenariusze: aby dodać branżę, dopisz tu kolejny wpis. Klucz jest końcówką linku (#klucz).
-const Z={rodo:'Nie wpisuj nazwisk ani danych klientów.'};
+const Z={rodo:'Nie podawaj nazwisk ani danych klientów.'};
 const RECOK=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)&&document.featurePolicy?.allowsFeature?.('microphone')!==false;
 // Brave udostępnia interfejs rozpoznawania mowy, ale nie zwraca wyników. Tam zostaje nagranie.
 const SR=navigator.brave?null:window.SpeechRecognition||window.webkitSpeechRecognition,VOICE=!!SR||RECOK;
 let txt=!!SR;
 const S={
-fizjoterapia:{n:'Fizjoterapia',t:'Co w pracy fizjoterapeuty warto usprawnić?',
+fizjoterapia:{n:'Fizjoterapia',test:'Na zmyślonych danych albo zupełnie bez danych pacjentów.',t:'Co w pracy fizjoterapeuty warto usprawnić?',
  lead:'Kilka pytań o cały Twój dzień pracy: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc, a gdzie wcale nie.',
  ex:[['Te same pytania pacjentów w wiadomościach','Szkic odpowiedzi do zatwierdzenia'],['Ćwiczenia do domu tłumaczone od zera','Plan spisany prostym językiem'],['Notatki nadrabiane po godzinach','Notatka z krótkiego dyktowania']],
- priv:'Nie wpisuj nazwisk ani danych pacjentów.',
+ priv:'Nie podawaj nazwisk ani danych pacjentów.',
  rola:'Np. ortopedia, sport, neurologia, dzieci, uroginekologia',
  tryb:['Własny gabinet','Gabinet lub klinika z zespołem','Szpital lub przychodnia NFZ','Wizyty domowe','Klub sportowy'],
  ile:['Ilu pacjentów przyjmujesz zwykle w ciągu dnia?',['do 5','6–10','11–15','ponad 15']],
@@ -116,10 +118,10 @@ fizjoterapia:{n:'Fizjoterapia',t:'Co w pracy fizjoterapeuty warto usprawnić?',
  nar:'Np. program gabinetowy, kalendarz, aplikacja z ćwiczeniami, komunikator',
  id:['Umawianie, przypomnienia i zapełnianie zwolnionych terminów','Odpowiedzi na typowe pytania pacjentów','Zalecenia i plany ćwiczeń prostym językiem','Sprawdzanie, czy pacjent ćwiczy i jak się czuje między wizytami','Notatka z wizyty z dyktowania lub rozmowy','Skrót historii i postępów przed wizytą','Wyszukiwanie i streszczanie badań naukowych','Treści na stronę i media społecznościowe'],
  ob:['Dane medyczne i RODO','Zgoda i zaufanie pacjentów','Błędy AI','Utrata osobistego kontaktu','Połączenie z moim programem','Koszt','Czas na naukę']},
-gabinet:{n:'Inny gabinet',t:'Co w pracy Twojego gabinetu warto usprawnić?',
+gabinet:{n:'Inny gabinet',test:'Na zmyślonych danych albo zupełnie bez danych pacjentów.',t:'Co w pracy Twojego gabinetu warto usprawnić?',
  lead:'Kilka pytań o cały dzień pracy z pacjentami: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc, a gdzie wcale nie.',
  ex:[['Telefony w sprawie terminów w trakcie wizyt','Umawianie, które obsługuje się samo'],['Te same zalecenia pisane od nowa','Szkic dopasowany do pacjenta'],['Szukanie informacji sprzed miesięcy','Skrót historii przed wizytą']],
- priv:'Nie wpisuj nazwisk ani danych pacjentów.',
+ priv:'Nie podawaj nazwisk ani danych pacjentów.',
  rola:'Np. dietetyka, psychologia, stomatologia, logopedia',
  tryb:['Własny gabinet','Gabinet z zespołem','Szpital lub przychodnia','Zdalnie','Wizyty domowe'],
  ile:['Ilu pacjentów przyjmujesz zwykle w ciągu dnia?',['do 5','6–10','11–20','ponad 20']],
@@ -127,7 +129,7 @@ gabinet:{n:'Inny gabinet',t:'Co w pracy Twojego gabinetu warto usprawnić?',
  nar:'Np. program gabinetowy, kalendarz, komunikator',
  id:['Umawianie, przypomnienia i zapełnianie zwolnionych terminów','Odpowiedzi na typowe pytania pacjentów','Zalecenia spisane prostym językiem','Kontakt z pacjentem między wizytami','Notatka z wizyty z dyktowania lub rozmowy','Skrót historii przed wizytą','Wyszukiwanie i streszczanie badań naukowych','Treści na stronę i media społecznościowe'],
  ob:['Dane medyczne i RODO','Zgoda i zaufanie pacjentów','Błędy AI','Utrata osobistego kontaktu','Połączenie z moim programem','Koszt','Czas na naukę']},
-budowa:{n:'Budowa i remonty',t:'Co w pracy na budowie i wokół niej warto usprawnić?',
+budowa:{n:'Budowa i remonty',test:'Na zmyślonych danych albo zupełnie bez danych klientów.',t:'Co w pracy na budowie i wokół niej warto usprawnić?',
  lead:'Kilka pytań o całą drogę od telefonu klienta do odbioru: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc.',
  ex:[['Wycena liczona wieczorem od zera','Szkic wyceny z opisu i zdjęć'],['Ustalenia rozrzucone po wiadomościach','Jedna lista zmian i terminów'],['Zapytania, na które brak czasu','Szkic odpowiedzi do wysłania']],
  priv:Z.rodo,rola:'Np. wykończenia, instalacje, kierowanie budową, projekt',
@@ -137,7 +139,7 @@ budowa:{n:'Budowa i remonty',t:'Co w pracy na budowie i wokół niej warto uspra
  nar:'Np. program do kosztorysów, arkusz, komunikator',
  id:['Wycena z opisu, zdjęć lub rzutu','Zestawienie i porównanie materiałów','Harmonogram prac i ekip','Lista zmian i ustaleń z klientem','Odpowiedzi na zapytania','Postęp prac ze zdjęć i notatek','Sprawdzanie umów, norm i instrukcji','Oferty i pokazywanie realizacji'],
  ob:['Błędy w liczbach','Ceny nieaktualne lub nie z mojego regionu','Praca bez zasięgu','Dane klientów','Koszt','Czas na naukę']},
-handel:{n:'Handel i usługi',t:'Co w codziennym prowadzeniu biznesu warto usprawnić?',
+handel:{n:'Handel i usługi',test:'Na zmyślonych danych albo zupełnie bez danych klientów.',t:'Co w codziennym prowadzeniu biznesu warto usprawnić?',
  lead:'Kilka pytań o klientów, zaplecze i organizację: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc.',
  ex:[['Te same pytania po kilka razy dziennie','Szkic odpowiedzi do zatwierdzenia'],['Zamówienia robione na wyczucie','Podpowiedź na podstawie sprzedaży'],['Opisy i posty odkładane na później','Kilka wersji do wyboru']],
  priv:Z.rodo,rola:'Np. sklep, salon, gastronomia, serwis',
@@ -147,20 +149,20 @@ handel:{n:'Handel i usługi',t:'Co w codziennym prowadzeniu biznesu warto uspraw
  nar:'Np. kasa, magazyn, rezerwacje, sklep internetowy',
  id:['Odpowiedzi na powtarzalne pytania klientów','Rezerwacje i przypomnienia','Opisy produktów, oferty i posty','Planowanie zamówień','Układanie grafiku','Podsumowanie sprzedaży','Wnioski z opinii klientów','Wdrażanie nowych pracowników'],
  ob:['Dane klientów i RODO','Błędne odpowiedzi','Bezosobowy kontakt','Połączenie z moim systemem','Koszt','Czas na naukę']},
-biuro:{n:'Biuro i zespół',t:'Co w pracy biurowej warto usprawnić?',
+biuro:{n:'Biuro i zespół',test:'Na zmyślonych danych albo zupełnie bez danych firmowych.',t:'Co w pracy biurowej warto usprawnić?',
  lead:'Kilka pytań o cały Twój tydzień: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc, a gdzie wcale nie.',
  ex:[['Raport sklejany z pięciu plików','Szkic z danymi do sprawdzenia'],['Szukanie ustaleń w starych mailach','Odpowiedź ze wskazaniem źródła'],['Długi dokument przed spotkaniem','Skrót i pytania do zadania']],
- priv:'Nie wpisuj danych poufnych ani firmowych tajemnic.',rola:'Np. finanse, HR, projekty, analiza, administracja',
+ priv:'Nie podawaj danych poufnych ani firmowych tajemnic.',rola:'Np. finanse, HR, projekty, analiza, administracja',
  tryb:['Samodzielne stanowisko','W zespole','Kieruję zespołem','Własna firma'],
  ile:['Ile spotkań masz zwykle w ciągu dnia?',['0–1','2–3','4–6','ponad 6']],
  co:['Spotkania','Maile i komunikatory','Raporty i prezentacje','Praca na danych','Szukanie informacji','Akceptacje i obieg dokumentów','Planowanie i pilnowanie zadań','Wdrażanie i szkolenie ludzi'],
  nar:'Np. Teams, SharePoint, SAP, Jira',
  id:['Szkic raportu lub prezentacji','Porządkowanie i analiza danych','Wyszukiwanie odpowiedzi w firmowych dokumentach','Skrót długich dokumentów i wątków','Szkice odpowiedzi na maile','Notatka i zadania ze spotkania','Pilnowanie terminów i zadań','Automatyzacja powtarzalnych kroków'],
  ob:['Zasady bezpieczeństwa w firmie','Poufność danych','Błędy w treści','Opór w zespole','Połączenie z systemami firmy','Koszt','Czas na naukę']},
-inna:{n:'Inna praca',t:'Co w Twojej pracy mogłoby robić za Ciebie AI?',
+inna:{n:'Inna praca',test:'Na zmyślonych danych albo zupełnie bez danych osobowych.',t:'Co w Twojej pracy mogłoby robić za Ciebie AI?',
  lead:'Kilka pytań o to, jak pracujesz dziś, co zabiera czas i co warto usprawnić. Wybierz najbliższą branżę albo zostań przy wersji ogólnej.',
  ex:[['Te same pytania i odpowiedzi co tydzień','Szkic odpowiedzi do zatwierdzenia'],['Informacje w kilku miejscach','Jedno zestawienie'],['Pisanie od pustej strony','Pierwsza wersja do poprawienia']],
- priv:'Nie wpisuj nazwisk ani danych poufnych.',rola:'Jednym zdaniem: zawód, branża, typowe zadania',
+ priv:'Nie podawaj nazwisk ani danych poufnych.',rola:'Jednym zdaniem: zawód, branża, typowe zadania',
  tryb:['Pracuję samodzielnie','W zespole','Kieruję zespołem','Własna firma'],
  ile:['Z iloma osobami lub sprawami masz zwykle do czynienia w ciągu dnia?',['do 5','6–15','16–40','ponad 40']],
  co:['Kontakt z ludźmi','Umawianie i planowanie','Dokumenty i formalności','Szukanie informacji','Praca na danych','Tworzenie treści','Rozliczenia i faktury','Zdobywanie klientów'],
@@ -168,45 +170,60 @@ inna:{n:'Inna praca',t:'Co w Twojej pracy mogłoby robić za Ciebie AI?',
  id:['Odpowiedzi na powtarzalne pytania','Umawianie, planowanie i przypomnienia','Szkice dokumentów i wiadomości','Wyszukiwanie i streszczanie informacji','Porządkowanie danych i zestawień','Notatki z rozmów lub dyktowania','Teksty i pomysły na promocję','Nauka i sprawdzanie własnej pracy'],
  ob:['Prywatność danych','Błędy w treści','Połączenie z moimi narzędziami','Koszt','Czas na naukę','Opór innych osób']}
 };
+const R=['Nie','Może','Tak','Trudno ocenić'],NW='Trudno powiedzieć',KTO=['Ja','Ja i inni','Ktoś inny','Nie wiem'],
+ SOLO=['Na początek z niczym','Nie wiem','Na razie tylko pomysły']; // te odpowiedzi wykluczają pozostałe w swoim pytaniu
+// Pytanie: [klucz, rodzaj, treść, podpowiedź albo opcje, dodatek]. Klucze muszą mieć kolumny w skrypcie Google.
 const steps=s=>[
 ['Twoja praca','Tło, żeby dobrze zrozumieć resztę.',[
  ['rola','text','Czym się zajmujesz?',s.rola],['tryb','many','Jak pracujesz?',s.tryb],['ile','one',s.ile[0],s.ile[1]]]],
 ['Jak jest dziś','Opisz stan faktyczny, nie idealny.',[
  ['co','many','Co zabiera Ci za dużo czasu lub energii?',s.co],
- ['czas','one','Ile czasu dziennie łącznie na to schodzi?',['do 30 min','30–60 min','1–2 godziny','ponad 2 godziny','trudno powiedzieć']],
- ['ost','area','Co jest najbardziej uciążliwe i dlaczego?','Przypomnij sobie ostatni tydzień: co szło opornie, powtarzało się albo czekało na później?'],
  ['dob','area','Co działa dobrze i ma zostać tak, jak jest?',''],
  ['nar','text','Z jakich narzędzi korzystasz?',s.nar],
+ ['integ','many','Z czym nowe narzędzie musiałoby współpracować?',['Główny program, w którym pracuję','Kalendarz','Poczta lub komunikator','Faktury i rozliczenia','Pliki i arkusze','Na początek z niczym','Nie wiem']],
  ['ai','one','Czy korzystasz już z AI w pracy?',['Nie','Zdarzyło się','Regularnie']]]],
+['Najważniejszy problem','Wybierz jedną rzecz. Wszystkie pytania w tej części dotyczą właśnie jej.',[
+ ['ost','area','Co jest najbardziej uciążliwe i dlaczego?','Może być z listy powyżej albo coś zupełnie innego.'],
+ ['przyk','area','Przypomnij sobie ostatnią sytuację, kiedy to było problemem. Co się wydarzyło?',''],
+ ['czest','one','Jak często to się zdarza?',['Kilka razy dziennie','Codziennie','Kilka razy w tygodniu','Rzadziej',NW]],
+ ['czas','one','Ile czasu zwykle zajmuje za jednym razem?',['do 5 min','5–15 min','15–60 min','ponad godzinę',NW],'Wystarczy na oko.'],
+ ['dzis','area','Jak radzisz sobie z tym dziś?','Opisz obecny sposób lub obejście. Jeśli były próby zmiany, napisz, co dały.']]],
 ['Co by pomogło','Oceń pomysły i dopisz własne.',[
- ['id','rate','Na ile przydałoby Ci się:',s.id],
- ['wlas','area','Czego brakuje na tej liście?','Twoje własne pomysły, także te niedopracowane'],
- ['jedno','area','Gdyby od jutra jedna rzecz robiła się sama, co by to było?','']]],
+ ['id','rate','Na ile przydałoby Ci się:',s.id,R,'„Trudno ocenić” wybierz też wtedy, gdy coś Cię nie dotyczy.'],
+ ['wlas','area','Czego brakuje na tej liście?','Twoje własne pomysły, także te niedopracowane.'],
+ ['prio','prio','Od czego warto zacząć?',[...s.id,'Mój własny pomysł'],'Wybierz jedną rzecz.']]],
 ['Co musi się zgadzać','Warunki, bez których nie ma sensu zaczynać.',[
- ['ob','many','Co budzi Twoje obawy?',s.ob],['war','area','Po czym poznasz, że narzędzie jest warte używania?','Np. ile czasu oszczędza, co musi umieć, czego nie może robić'],
- ['cena','one','Kto decydowałby o zakupie takiego narzędzia?',['Ja','Wspólnie z zespołem','Ktoś inny','Nie wiem']]]],
+ ['ob','many','Co budzi Twoje obawy?',s.ob],
+ ['zacz','area','Co musiałoby się wydarzyć, żeby takie rozwiązanie weszło Ci w nawyk?','Pomysł może być przydatny, a i tak łatwo wrócić do starego sposobu. Co by przeważyło?'],
+ ['war','area','Po czym poznasz, że narzędzie jest warte używania?','Np. ile czasu oszczędza, co musi umieć, czego nie może robić.'],
+ ['kto','rate','Kto w praktyce:',['będzie z niego korzystać','za nie zapłaci','zatwierdzi zakup'],KTO]]],
 ['Co dalej','To tylko deklaracja chęci, nie zobowiązanie.',[
- ['dalej','many','Na co masz ochotę?',['Krótka rozmowa','Pokazanie, jak pracuję dziś','Test wczesnej wersji','Na razie tylko pomysły']],
- ['imie','text','Imię (opcjonalnie)',''],['kontakt','text','Telefon lub e-mail (opcjonalnie)','Jeśli mam się odezwać'],['uw','area','Coś jeszcze?','']]]];
+ ['proto','one','Czy chcesz przetestować prosty prototyp?',['Tak','Może','Nie'],s.test],
+ ['dalej','many','Na co jeszcze masz ochotę?',['Krótka rozmowa','Pokazanie, jak pracuję dziś','Na razie tylko pomysły']],
+ ['imie','text','Imię (opcjonalnie)',''],['kontakt','text','Telefon lub e-mail (opcjonalnie)','Jeśli mam się odezwać, np. w sprawie rozmowy lub testu.'],['uw','area','Coś jeszcze?','']]]];
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg>',SAY='Odpowiedz głosem',NOMIC=['imie','kontakt'];
-const R=['Nie','Może','Tak'],$=i=>document.getElementById(i),KEY='formularz-ai-v1',ADRES='https://script.google.com/macros/s/AKfycbzfawUYM9UAkLve5kF1rPD7eiRiZX2eMv09bfyAmkT39D3dRSXPAkB1cYN_s42BZDzmFw/exec',
+const $=i=>document.getElementById(i),KEY='formularz-ai-v2',ADRES='https://script.google.com/macros/s/AKfycbzfawUYM9UAkLve5kF1rPD7eiRiZX2eMv09bfyAmkT39D3dRSXPAkB1cYN_s42BZDzmFw/exec',
  START=()=>{const b=location.hash.slice(1)||new URLSearchParams(location.search).get('b');return Object.hasOwn(S,b)?b:'inna'};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let st={},cur=START(),arm=0,mic=null,rv=0,busy=false,sent=false;
 const A=()=>st[cur]??={};
 const opt=(type,name,id,v,on)=>`<label class="o"><input class="sr" type="${type}" name="${name}" id="${id}" value="${esc(v)}"${on?' checked':''}><span>${esc(v)}</span></label>`;
-function field([id,k,l,x]){
- const a=A()[id];
- if(k==='text'||k==='area')return `<div><label class="lab" for="q-${id}">${esc(l)}</label>${x?`<p class="hint" id="h-${id}">${esc(x)}</p>`:''}${!VOICE||NOMIC.includes(id)?'':`<button type="button" class="mic" id="m-${id}" data-m="${id}" aria-label="${esc(SAY+': '+l)}">${MIC}<span>${SAY}</span></button><p class="mh" id="mh-${id}" role="status"></p><div class="rec" id="r-${id}"></div>`}${NOMIC.includes(id)?`<input type="text" id="q-${id}" data-q="${id}" value="${esc(a||'')}"`:`<textarea class="grow" rows="${k==='text'?1:3}" id="q-${id}" data-q="${id}"`}${x?` aria-describedby="h-${id}"`:''}>${NOMIC.includes(id)?'':esc(a||'')+'</textarea>'}</div>`;
- if(k==='rate')return `<div role="group" aria-label="${esc(l)}"><div class="lab">${esc(l)}</div>${x.map((t,i)=>`<div class="idea" role="radiogroup" aria-label="${esc(t)}"><div>${esc(t)}</div><div class="opts">${R.map((r,j)=>opt('radio','q-'+id+'-'+i,`q-${id}-${i}-${j}`,r,a?.[t]===r)).join('')}</div></div>`).join('')}</div>`;
- return `<fieldset><legend>${esc(l)}</legend>${k==='many'?'<p class="hint">Można zaznaczyć kilka.</p>':''}<div class="opts">${x.map((t,i)=>opt(k==='many'?'checkbox':'radio','q-'+id,`q-${id}-${i}`,t,k==='many'?a?.includes(t):a===t)).join('')}</div></fieldset>`;
+// Priorytet: pokazujemy pomysły ocenione na „Tak” lub „Może”, a gdy ich nie ma, wszystkie.
+function first(id,t){const v=A().id||{},ok=S[cur].id.some(i=>v[i]==='Tak'||v[i]==='Może');return !ok||!S[cur].id.includes(t)||v[t]==='Tak'||v[t]==='Może'||A()[id]===t}
+const defs=()=>steps(S[cur]).flatMap(s=>s[2]),def=id=>defs().find(q=>q[0]===id);
+function field([id,k,l,x,y,z]){
+ const a=A()[id],p=NOMIC.includes(id)?'':S[cur].priv,hint=[x,p].filter(Boolean),under=t=>t?`<p class="hint">${esc(t)}</p>`:'';
+ if(k==='text'||k==='area')return `<div><label class="lab" for="q-${id}">${esc(l)}</label>${hint.length?`<p class="hint" id="h-${id}">${hint.map(esc).join('<br>')}</p>`:''}${!VOICE||NOMIC.includes(id)?'':`<button type="button" class="mic" id="m-${id}" data-m="${id}" aria-label="${esc(SAY+': '+l)}">${MIC}<span>${SAY}</span></button><p class="mh" id="mh-${id}" role="status"></p><div class="rec" id="r-${id}"></div>`}${NOMIC.includes(id)?`<input type="text" id="q-${id}" data-q="${id}" value="${esc(a||'')}"`:`<textarea class="grow" rows="${k==='text'?1:3}" id="q-${id}" data-q="${id}"`}${hint.length?` aria-describedby="h-${id}"`:''}>${NOMIC.includes(id)?'':esc(a||'')+'</textarea>'}</div>`;
+ if(k==='rate')return `<div role="group" aria-label="${esc(l)}"><div class="lab">${esc(l)}</div>${under(z)}${x.map((t,i)=>`<div class="idea" role="radiogroup" aria-label="${esc(t)}"><div>${esc(t)}</div><div class="opts">${y.map((r,j)=>opt('radio','q-'+id+'-'+i,`q-${id}-${i}-${j}`,r,a?.[t]===r)).join('')}</div></div>`).join('')}</div>`;
+ return `<fieldset id="f-${id}"><legend>${esc(l)}</legend>${under(k==='many'?'Można zaznaczyć kilka.':y)}<div class="opts">${x.map((t,i)=>k==='prio'&&!first(id,t)?'':opt(k==='many'?'checkbox':'radio','q-'+id,`q-${id}-${i}`,t,k==='many'?a?.includes(t):a===t)).join('')}</div></fieldset>`;
 }
 const said=(id,v)=>[v?.trim(),Rr()[id]&&'[nagranie '+mmss(Rr()[id].sec)+']'].filter(Boolean).join(' ');
 function summary(){
  const a=A(),s=S[cur],L=[];
  for(const [t,,q] of steps(s)){const b=[];
   for(const [id,k,l,x] of q){const v=a[id];
-   if(k==='rate'){for(const r of ['Tak','Może','Nie']){const m=x.filter(t=>v?.[t]===r);if(m.length)b.push(({Tak:'Przydatne',Może:'Może',Nie:'Niepotrzebne'})[r]+':\n'+m.map(t=>'- '+t).join('\n'))}}
+   if(id==='kto'){const m=x.filter(t=>v?.[t]);if(m.length)b.push(l+'\n'+m.map(t=>'- '+t+': '+v[t]).join('\n'))}
+   else if(k==='rate'){for(const r of ['Tak','Może','Nie','Trudno ocenić']){const m=x.filter(t=>v?.[t]===r);if(m.length)b.push((({Tak:'Przydatne',Może:'Może',Nie:'Niepotrzebne'})[r]||r)+':\n'+m.map(t=>'- '+t).join('\n'))}}
    else if(k==='many'){const m=x.filter(t=>v?.includes(t));if(m.length)b.push(l+'\n'+m.join(', '))}
    else{const t=said(id,v);if(t)b.push(l+'\n'+t)}}
   if(b.length)L.push(t.toUpperCase()+'\n\n'+b.join('\n\n'))}
@@ -232,9 +249,10 @@ $('form').addEventListener('input',e=>{
  if(mic?.sr&&t.dataset.q===mic.id)endMic();
  if(t.dataset.q){a[t.dataset.q]=t.value;grow(t)}
  else{const [,id,i]=t.id.split('-');
-  if(id==='id')(a.id??={})[S[cur].id[i]]=t.value;
+  if(def(id)[1]==='rate'){(a[id]??={})[def(id)[3][i]]=t.value;if(id==='id')$('f-prio').outerHTML=field(def('prio'))}
   else if(t.type==='radio')a[id]=t.value;
-  else a[id]=[...document.getElementsByName(t.name)].filter(c=>c.checked).map(c=>c.value)}
+  else{const all=[...document.getElementsByName(t.name)];if(t.checked)for(const c of all)if(c!==t&&(SOLO.includes(t.value)||SOLO.includes(c.value)))c.checked=false;
+   a[id]=all.filter(c=>c.checked).map(c=>c.value)}}
  touched();
 });
 const REC={},Rr=()=>REC[cur]??={};
@@ -356,7 +374,8 @@ addEventListener('hashchange',()=>{if(busy)return;cur=START();render();scrollTo(
 function payload(){
  const a=A(),o={};
  for(const [,,q] of steps(S[cur]))for(const [id,k,,x] of q){const v=a[id];
-  if(k==='rate')for(const [r,n] of [['Tak','idTak'],['Może','idMoze'],['Nie','idNie']])o[n]=x.filter(t=>v?.[t]===r).join('; ');
+  if(id==='kto')x.forEach((t,i)=>o['kto'+(i+1)]=v?.[t]||'');
+  else if(k==='rate')for(const [r,n] of [['Tak','idTak'],['Może','idMoze'],['Nie','idNie'],['Trudno ocenić','idTrudno']])o[n]=x.filter(t=>v?.[t]===r).join('; ');
   else o[id]=k==='many'?x.filter(t=>v?.includes(t)).join('; '):said(id,v)}
  return {branza:cur,odpowiedzi:o,v:rv};
 }
