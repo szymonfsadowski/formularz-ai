@@ -170,6 +170,16 @@ inna:{n:'Inna praca',test:'Na zmyślonych danych albo zupełnie bez danych osobo
  id:['Odpowiedzi na powtarzalne pytania','Umawianie, planowanie i przypomnienia','Szkice dokumentów i wiadomości','Wyszukiwanie i streszczanie informacji','Porządkowanie danych i zestawień','Notatki z rozmów lub dyktowania','Teksty i pomysły na promocję','Nauka i sprawdzanie własnej pracy'],
  ob:['Prywatność danych','Błędy w treści','Połączenie z moimi narzędziami','Koszt','Czas na naukę','Opór innych osób']}
 };
+// Wariant dla centrum z kilkoma specjalizacjami: #centrum. Nie widać go w wyborze branż, w arkuszu zapisuje się jako „br”.
+S.centrum={...S.fizjoterapia,br:'fizjoterapia',n:'Centrum rehabilitacji',t:'Co w pracy Twojego centrum warto usprawnić?',
+ lead:'Kilka pytań o pracę z pacjentami i prowadzenie centrum: co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc, a gdzie wcale nie.',
+ ex:[['Te same pytania przed rezerwacją','Szkic odpowiedzi do zatwierdzenia'],['Zalecenia po zabiegu tłumaczone od zera','Instrukcja prostym językiem'],['Notatki nadrabiane po godzinach','Notatka z krótkiego dyktowania']],
+ rola:'Np. terapia manualna, masaż, kosmetologia, prowadzenie centrum',
+ tryb:['Przyjmuję pacjentów','Zarządzam centrum i zespołem','Prowadzę treningi','Wizyty domowe'],
+ ile:['Ilu pacjentów przyjmuje zwykle całe centrum w ciągu dnia?',['do 10','11–20','21–40','ponad 40']],
+ co:['Umawianie i odwołane wizyty','Wiadomości i telefony','Pytania, który zabieg wybrać','Dokumentacja i zgody','Zalecenia po wizycie','Opisy usług i promocja','Grafik i organizacja zespołu','Rozliczenia i faktury','Szukanie wiedzy i badań'],
+ nar:'Np. Booksy, kalendarz, program do dokumentacji, komunikator',
+ id:['Umawianie, przypomnienia i zapełnianie zwolnionych terminów','Odpowiedzi na pytania pacjentów przed wizytą','Podpowiedź, do kogo i na jaki zabieg się zapisać','Zalecenia po zabiegu i plany ćwiczeń prostym językiem','Kontakt z pacjentem między wizytami','Notatka z wizyty z dyktowania lub rozmowy','Skrót historii pacjenta przed wizytą','Opisy usług i posty do mediów społecznościowych']};
 const R=['Nie','Może','Tak','Trudno ocenić'],NW='Trudno powiedzieć',KTO=['Ja','Ja i inni','Ktoś inny','Nie wiem'],
  SOLO=['Na początek z niczym','Nie wiem','Na razie tylko pomysły']; // te odpowiedzi wykluczają pozostałe w swoim pytaniu
 // Pytanie: [klucz, rodzaj, treść, podpowiedź albo opcje, dodatek]. Klucze muszą mieć kolumny w skrypcie Google.
@@ -180,7 +190,7 @@ const steps=s=>[
  ['co','many','Co zabiera Ci za dużo czasu lub energii?',s.co],
  ['dob','area','Co działa dobrze i ma zostać tak, jak jest?',''],
  ['nar','text','Z jakich narzędzi korzystasz?',s.nar],
- ['integ','many','Z czym nowe narzędzie musiałoby współpracować?',['Główny program, w którym pracuję','Kalendarz','Poczta lub komunikator','Faktury i rozliczenia','Pliki i arkusze','Na początek z niczym','Nie wiem']],
+ ['integ','many','Z czym nowe narzędzie musiałoby współpracować?',['Główny program, w którym pracuję','Kalendarz lub rezerwacje','Poczta lub komunikator','Faktury i rozliczenia','Pliki i arkusze','Na początek z niczym','Nie wiem']],
  ['ai','one','Czy korzystasz już z AI w pracy?',['Nie','Zdarzyło się','Regularnie']]]],
 ['Najważniejszy problem','Wybierz jedną rzecz. Wszystkie pytania w tej części dotyczą właśnie jej.',[
  ['ost','area','Co jest najbardziej uciążliwe i dlaczego?','Może być z listy powyżej albo coś zupełnie innego.'],
@@ -205,6 +215,8 @@ const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const $=i=>document.getElementById(i),KEY='formularz-ai-v2',ADRES='https://script.google.com/macros/s/AKfycbzfawUYM9UAkLve5kF1rPD7eiRiZX2eMv09bfyAmkT39D3dRSXPAkB1cYN_s42BZDzmFw/exec',
  START=()=>{const b=location.hash.slice(1)||new URLSearchParams(location.search).get('b');return Object.hasOwn(S,b)?b:'inna'};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Link z branżą (np. #fizjoterapia) pokazuje tylko ją. Wybór branż widać pod adresem bez końcówki.
+const PICK=!Object.hasOwn(S,location.hash.slice(1)||new URLSearchParams(location.search).get('b')||'');
 let st={},cur=START(),arm=0,mic=null,rv=0,busy=false,sent=false;
 const A=()=>st[cur]??={};
 const opt=(type,name,id,v,on)=>`<label class="o"><input class="sr" type="${type}" name="${name}" id="${id}" value="${esc(v)}"${on?' checked':''}><span>${esc(v)}</span></label>`;
@@ -236,7 +248,8 @@ function render(){
  const s=S[cur];sent=false;
  $('title').textContent=s.t;$('lead').textContent=s.lead;$('priv').textContent=s.priv;
  $('ex').innerHTML=s.ex.map(([a,b])=>`<div class="row"><p>${esc(a)}</p><p>${esc(b)}</p></div>`).join('');
- $('nav').innerHTML=Object.entries(S).map(([k,v])=>`<a href="#" data-k="${k}"${k===cur?' aria-current="page"':''}>${v.n}</a>`).join('');
+ $('nav').hidden=!PICK;
+ $('nav').innerHTML=Object.entries(S).filter(([,v])=>!v.br).map(([k,v])=>`<a href="#" data-k="${k}"${k===cur?' aria-current="page"':''}>${v.n}</a>`).join('');
  $('form').innerHTML=steps(s).map(([t,d,q])=>`<section><div><h2>${t}</h2><p>${d}</p></div><div class="qs">${q.map(field).join('')}</div></section>`).join('');
  for(const id in Rr()){card(id);face(id,false,SAY)}
  document.querySelector('.talk').hidden=!VOICE;mode();
@@ -377,7 +390,7 @@ function payload(){
   if(id==='kto')x.forEach((t,i)=>o['kto'+(i+1)]=v?.[t]||'');
   else if(k==='rate')for(const [r,n] of [['Tak','idTak'],['Może','idMoze'],['Nie','idNie'],['Trudno ocenić','idTrudno']])o[n]=x.filter(t=>v?.[t]===r).join('; ');
   else o[id]=k==='many'?x.filter(t=>v?.includes(t)).join('; '):said(id,v)}
- return {branza:cur,odpowiedzi:o,v:rv};
+ return {branza:S[cur].br||cur,odpowiedzi:o,v:rv};
 }
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 $('send').addEventListener('click',async()=>{
