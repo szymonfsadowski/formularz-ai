@@ -53,6 +53,8 @@ fieldset{border:0;margin:0;padding:0}legend,.lab{display:block;font-weight:700;p
 .hint{color:var(--soft);font-size:15px;margin:-6px 0 10px}
 input[type=text],textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;display:block}
 textarea{min-height:104px;resize:vertical}
+.grow[rows="3"]{min-height:104px}.grow[rows="1"]{min-height:52px}
+.grow{field-sizing:content;resize:none;overflow:hidden;overflow-wrap:anywhere}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .o{position:relative;cursor:pointer}.o span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:22px;font-size:16px;line-height:1.3}
 .o input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500}
@@ -193,7 +195,7 @@ const A=()=>st[cur]??={};
 const opt=(type,name,id,v,on)=>`<label class="o"><input class="sr" type="${type}" name="${name}" id="${id}" value="${esc(v)}"${on?' checked':''}><span>${esc(v)}</span></label>`;
 function field([id,k,l,x]){
  const a=A()[id];
- if(k==='text'||k==='area')return `<div><label class="lab" for="q-${id}">${esc(l)}</label>${x?`<p class="hint" id="h-${id}">${esc(x)}</p>`:''}${!VOICE||NOMIC.includes(id)?'':`<button type="button" class="mic" id="m-${id}" data-m="${id}" aria-label="${esc(SAY+': '+l)}">${MIC}<span>${SAY}</span></button><p class="mh" id="mh-${id}" role="status"></p><div class="rec" id="r-${id}"></div>`}${k==='text'?`<input type="text" id="q-${id}" data-q="${id}" value="${esc(a||'')}"`:`<textarea id="q-${id}" data-q="${id}"`}${x?` aria-describedby="h-${id}"`:''}>${k==='area'?esc(a||'')+'</textarea>':''}</div>`;
+ if(k==='text'||k==='area')return `<div><label class="lab" for="q-${id}">${esc(l)}</label>${x?`<p class="hint" id="h-${id}">${esc(x)}</p>`:''}${!VOICE||NOMIC.includes(id)?'':`<button type="button" class="mic" id="m-${id}" data-m="${id}" aria-label="${esc(SAY+': '+l)}">${MIC}<span>${SAY}</span></button><p class="mh" id="mh-${id}" role="status"></p><div class="rec" id="r-${id}"></div>`}${NOMIC.includes(id)?`<input type="text" id="q-${id}" data-q="${id}" value="${esc(a||'')}"`:`<textarea class="grow" rows="${k==='text'?1:3}" id="q-${id}" data-q="${id}"`}${x?` aria-describedby="h-${id}"`:''}>${NOMIC.includes(id)?'':esc(a||'')+'</textarea>'}</div>`;
  if(k==='rate')return `<div role="group" aria-label="${esc(l)}"><div class="lab">${esc(l)}</div>${x.map((t,i)=>`<div class="idea" role="radiogroup" aria-label="${esc(t)}"><div>${esc(t)}</div><div class="opts">${R.map((r,j)=>opt('radio','q-'+id+'-'+i,`q-${id}-${i}-${j}`,r,a?.[t]===r)).join('')}</div></div>`).join('')}</div>`;
  return `<fieldset><legend>${esc(l)}</legend>${k==='many'?'<p class="hint">Można zaznaczyć kilka.</p>':''}<div class="opts">${x.map((t,i)=>opt(k==='many'?'checkbox':'radio','q-'+id,`q-${id}-${i}`,t,k==='many'?a?.includes(t):a===t)).join('')}</div></fieldset>`;
 }
@@ -219,14 +221,14 @@ function render(){
  $('form').innerHTML=steps(s).map(([t,d,q])=>`<section><div><h2>${t}</h2><p>${d}</p></div><div class="qs">${q.map(field).join('')}</div></section>`).join('');
  for(const id in Rr()){card(id);face(id,false,SAY)}
  document.querySelector('.talk').hidden=!VOICE;mode();
- $('msg').textContent='';disarm();sum();
+ $('msg').textContent='';disarm();sum();growAll();
 }
 function disarm(){arm=0;$('clear').textContent='Wyczyść odpowiedzi'}
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>{
  const t=e.target,a=A();
  if(mic?.sr&&t.dataset.q===mic.id)endMic();
- if(t.dataset.q)a[t.dataset.q]=t.value;
+ if(t.dataset.q){a[t.dataset.q]=t.value;grow(t)}
  else{const [,id,i]=t.id.split('-');
   if(id==='id')(a.id??={})[S[cur].id[i]]=t.value;
   else if(t.type==='radio')a[id]=t.value;
@@ -237,6 +239,11 @@ const REC={},Rr=()=>REC[cur]??={};
 function touched(){
  sent=false;if(!busy)$('msg').textContent='';disarm();save();sum();
 }
+// Pole rośnie razem z treścią. Nowsze przeglądarki robią to same przez field-sizing.
+const GROW=!window.CSS?.supports?.('field-sizing','content');
+function grow(t){if(!GROW||!t?.classList.contains('grow'))return;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'}
+const growAll=()=>document.querySelectorAll('.grow').forEach(grow);
+addEventListener('resize',growAll);document.fonts?.ready.then(growAll);
 // Opis nad pytaniami zależy od tego, czy przeglądarka zamienia mowę na tekst.
 function mode(){
  $('vt').textContent=txt?'Tekst pojawi się w polu, możesz go poprawić.':'Nagranie dołączy się do odpowiedzi.';
@@ -293,16 +300,18 @@ function stopSay(m,t){
 }
 function listen(m){
  const box=$('q-'+m.id),base=box.value.trimEnd(),end=/[.?!]$/.test(base),r=m.r=new SR();let got=false,err='';
- const glue=!base?'':m.any||/[.?!,;:]$/.test(base)?' ':box.tagName==='TEXTAREA'?'. ':', ',up=!base||end||glue==='. ';
+ const glue=!base?'':m.any||/[.?!,;:]$/.test(base)?' ':'. ',up=!base||end||glue==='. ';
  r.lang='pl-PL';r.interimResults=true;r.continuous=false;
  r.onstart=r.onaudiostart=()=>{if(mic!==m||m.stop)return;m.live=true;clearTimeout(m.wait);note(m.id,'Mów, tekst pojawi się poniżej.');face(m.id,true,'Słucham… stuknij, żeby zakończyć')};
  r.onresult=e=>{
   if(mic!==m||m.r!==r)return;
   // Chrome na Androidzie potrafi zwrócić tę samą wypowiedź kilka razy, coraz dłuższą.
   const parts=[];for(const x of e.results){const p=x[0].transcript.trim(),l=parts.at(-1);if(!p)continue;if(l&&p.toLowerCase().startsWith(l.toLowerCase()))parts[parts.length-1]=p;else parts.push(p)}
+  // Każdy fragment po pauzie zaczyna się wielką literą, także w środku zdania.
+  for(let i=up?1:0;i<parts.length;i++)parts[i]=parts[i].replace(/^(I|A|W|We|Z|Ze|O|U|To|Że|Ale|Bo|Na|Do|Nie|Się|Jak|Po|Od|Oraz|Czy|Więc|Dla|Przy|Też|Potem)(?=\s|$)/,x=>x.toLowerCase());
   let t=parts.join(' ');if(!t)return;
   got=m.any=true;if(up)t=t[0].toUpperCase()+t.slice(1);
-  box.value=base+glue+t;box.scrollTop=box.scrollHeight;A()[m.id]=box.value;touched();
+  box.value=base+glue+t;grow(box);A()[m.id]=box.value;touched();
  };
  r.onerror=e=>{err=e.error};
  r.onend=()=>{
