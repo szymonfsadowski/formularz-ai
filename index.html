@@ -81,6 +81,8 @@ textarea{min-height:104px;resize:vertical}
 .end p{margin:10px 0 18px}
 .go{background:var(--ink);color:var(--bg);border:0;border-radius:26px;min-height:52px;padding:10px 26px;font-weight:700;cursor:pointer}
 .go:disabled{opacity:.55;cursor:default}
+.go.ok{opacity:1;background:light-dark(#0f5c2b,#5fe08a);color:light-dark(#fff,#04240f);font-size:20px}
+#msg.ok{padding:16px 18px;border-radius:14px;border:2px solid light-dark(#0f5c2b,#5fe08a);background:var(--card);font-size:18px}
 .clr{background:none;border:0;min-height:44px;padding:8px 0;margin-top:6px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:16px;display:block}
 #out{min-height:300px;font-size:16px;border-color:transparent}#msg{min-height:1.5em;font-weight:700;margin:12px 0 0}
 @media(max-width:820px){.end .in{grid-template-columns:minmax(0,1fr)}}
@@ -91,7 +93,7 @@ textarea{min-height:104px;resize:vertical}
 <p id="msg" role="status"></p>
 <button class="clr" id="copy" type="button">Kopiuj podsumowanie</button>
 <button class="clr" id="clear" type="button">Wyczyść odpowiedzi</button></div>
-<div><label class="lab" for="out">To zostanie wysłane</label><textarea id="out" readonly rows="12"></textarea></div>
+<div><label class="lab" for="out" id="outl">To zostanie wysłane</label><textarea id="out" readonly rows="12"></textarea></div>
 </div></div>
 
 <script>
@@ -210,7 +212,7 @@ function summary(){
   if(b.length)L.push(t.toUpperCase()+'\n\n'+b.join('\n\n'))}
  return L.length?`Pomysły na AI w pracy: ${s.n}\n\n`+L.join('\n\n\n'):'';
 }
-function sum(){const t=summary();$('out').value=t;$('out').placeholder='Tu pojawią się Twoje odpowiedzi.';$('copy').disabled=!t;$('send').disabled=!t||busy||sent;$('send').textContent=busy?'Wysyłam…':sent?'Wysłane':'Wyślij'}
+function sum(){const t=summary();$('out').value=t;$('out').placeholder='Tu pojawią się Twoje odpowiedzi.';$('copy').disabled=!t;$('send').disabled=!t||busy||sent;$('send').textContent=busy?'Wysyłam…':sent?'✓ Wysłane':'Wyślij';$('send').classList.toggle('ok',sent);$('msg').classList.toggle('ok',sent);$('outl').textContent=sent?'Wysłane odpowiedzi':'To zostanie wysłane'}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}}
 function render(){
  endMic();
@@ -308,7 +310,7 @@ function listen(m){
   // Chrome na Androidzie potrafi zwrócić tę samą wypowiedź kilka razy, coraz dłuższą.
   const parts=[];for(const x of e.results){const p=x[0].transcript.trim(),l=parts.at(-1);if(!p)continue;if(l&&p.toLowerCase().startsWith(l.toLowerCase()))parts[parts.length-1]=p;else parts.push(p)}
   // Każdy fragment po pauzie zaczyna się wielką literą, także w środku zdania.
-  for(let i=up?1:0;i<parts.length;i++)parts[i]=parts[i].replace(/^(I|A|W|We|Z|Ze|O|U|To|Że|Ale|Bo|Na|Do|Nie|Się|Jak|Po|Od|Oraz|Czy|Więc|Dla|Przy|Też|Potem)(?=\s|$)/,x=>x.toLowerCase());
+  for(let i=up?1:0;i<parts.length;i++)parts[i]=parts[i].replace(/^(I|A|W|We|Z|Ze|O|U|To|Że|Ale|Bo|Na|Do|Nie|Się|Jak|Po|Od|Oraz|Czy|Więc|Dla|Przy|Też|Potem|No|Tak|Co|Ja|Jest|Mam|Są)(?=\s|$)/,x=>x.toLowerCase());
   let t=parts.join(' ');if(!t)return;
   got=m.any=true;if(up)t=t[0].toUpperCase()+t.slice(1);
   box.value=base+glue+t;grow(box);A()[m.id]=box.value;touched();
@@ -367,7 +369,7 @@ $('send').addEventListener('click',async()=>{
  try{const home=cur;p.nagrania=await Promise.all(Object.entries(REC[home]||{}).map(async([id,v])=>({id,typ:v.blob.type,dane:await b64(v.blob)})));
   const w=await fetch(ADRES,{method:'POST',body:JSON.stringify(p)});if(!(await w.json()).ok)throw new Error('zapis');
   busy=false;sent=JSON.stringify(payload())===was;sum();
-  $('msg').textContent=sent?'Dziękuję! Odpowiedzi dotarły.':'Odpowiedzi dotarły. Późniejsze zmiany wyślij jeszcze raz.';
+  $('msg').textContent=sent?'Dziękuję! Odpowiedzi dotarły. Możesz zamknąć stronę.':'Odpowiedzi dotarły. Późniejsze zmiany wyślij jeszcze raz.';
   if(sent){const c={...st};delete c[cur];try{localStorage.setItem(KEY,JSON.stringify(c))}catch{}}
  }catch{fail()}
 });
