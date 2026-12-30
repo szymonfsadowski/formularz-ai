@@ -180,12 +180,25 @@ S.centrum={...S.fizjoterapia,br:'fizjoterapia',n:'Centrum rehabilitacji',t:'Co w
  co:['Umawianie i odwołane wizyty','Wiadomości i telefony','Pytania, który zabieg wybrać','Dokumentacja i zgody','Zalecenia po wizycie','Opisy usług i promocja','Grafik i organizacja zespołu','Rozliczenia i faktury','Szukanie wiedzy i badań'],
  nar:'Np. Booksy, kalendarz, program do dokumentacji, komunikator',
  id:['Umawianie, przypomnienia i zapełnianie zwolnionych terminów','Odpowiedzi na pytania pacjentów przed wizytą','Podpowiedź, do kogo i na jaki zabieg się zapisać','Zalecenia po zabiegu i plany ćwiczeń prostym językiem','Kontakt z pacjentem między wizytami','Notatka z wizyty z dyktowania lub rozmowy','Skrót historii pacjenta przed wizytą','Opisy usług i posty do mediów społecznościowych']};
+// Wariant dla firmy z autobusami: #przewozy.
+S.przewozy={...S.inna,br:'inna',n:'Przewozy autokarowe',test:'Na zmyślonych danych albo zupełnie bez danych klientów i pasażerów.',t:'Co w organizacji przewozów warto usprawnić?',
+ lead:'Kilka pytań o drogę od zapytania do rozliczenia przejazdu: pozwolenia, trasy, kierowcy, dokumenty. Co zabiera czas, co przeszkadza i gdzie AI mogłoby pomóc, a gdzie wcale nie.',
+ ex:[['Trasa układana od nowa dla każdego zlecenia','Szkic trasy z postojami do sprawdzenia'],['Terminy pozwoleń w kilku miejscach','Jedna lista, która sama przypomina'],['Dane do rozliczeń przepisywane ręcznie','Zestawienie gotowe do sprawdzenia']],
+ priv:'Nie podawaj nazwisk, danych pasażerów ani poufnych danych firmy.',
+ rola:'Np. pozwolenia, planowanie tras, rozliczenia, kontakt z klientami',
+ jak:'Jakie przewozy obsługujesz?',
+ tryb:['Przewozy szkolne','Dowóz do zakładów pracy','Wycieczki','Trasy zagraniczne','Inne przewozy na zamówienie'],
+ ile:['Ile przejazdów lub tras obsługujesz zwykle w tygodniu?',['do 10','11–30','31–100','ponad 100']],
+ co:['Wnioski o pozwolenia','Pilnowanie terminów i ważności dokumentów','Układanie i zmiany tras','Wyceny i oferty','Grafik kierowców i autobusów','Kontakt ze szkołami, zakładami i klientami','Nagłe zmiany i awarie','Rozliczanie przejazdów','Faktury i brakujące dokumenty'],
+ nar:'Np. program do transportu, mapy, GPS, arkusze, program do faktur',
+ id:['Przygotowanie wniosków o pozwolenia i lista potrzebnych dokumentów','Przypomnienia o terminach pozwoleń, umów i przeglądów','Szkic trasy z postojami i czasem przejazdu','Wycena przejazdu na podstawie zapytania','Układanie grafiku kierowców i autobusów','Wiadomości do klientów i kierowców o zmianach','Odczytywanie danych z dokumentów i faktur','Zestawienie do rozliczenia i wykrywanie braków'],
+ ob:['Błędy w trasach lub przepisach','Błędy w rozliczeniach','Dane pasażerów i RODO','Poufność danych firmy','Połączenie z programami firmy','Koszt','Czas na naukę','Opór w zespole']};
 const R=['Nie','Może','Tak','Trudno ocenić'],NW='Trudno powiedzieć',KTO=['Ja','Ja i inni','Ktoś inny','Nie wiem'],
  SOLO=['Na początek z niczym','Nie wiem','Na razie tylko pomysły']; // te odpowiedzi wykluczają pozostałe w swoim pytaniu
 // Pytanie: [klucz, rodzaj, treść, podpowiedź albo opcje, dodatek]. Klucze muszą mieć kolumny w skrypcie Google.
 const steps=s=>[
 ['Twoja praca','Tło, żeby dobrze zrozumieć resztę.',[
- ['rola','text','Czym się zajmujesz?',s.rola],['tryb','many','Jak pracujesz?',s.tryb],['ile','one',s.ile[0],s.ile[1]]]],
+ ['rola','text','Czym się zajmujesz?',s.rola],['tryb','many',s.jak||'Jak pracujesz?',s.tryb],['ile','one',s.ile[0],s.ile[1]]]],
 ['Jak jest dziś','Opisz stan faktyczny, nie idealny.',[
  ['co','many','Co zabiera Ci za dużo czasu lub energii?',s.co],
  ['dob','area','Co działa dobrze i ma zostać tak, jak jest?',''],
